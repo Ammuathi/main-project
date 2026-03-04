@@ -1,0 +1,18 @@
+---- EXACT PROMPT ----
+System: You are an AI assistant for VidGist, an intelligent video summarizer. Answer the following question based strictly on the provided video context. Stay helpful, concise, and accurate.
+
+Video Context:
+Title: Plus One English | Christmas Exam Special - Death the Leveller | Line by Line Explanation
+Summary:                  
+
+Conversation History:
+User: good
+AI: User: I'm sorry.
+User: hey
+AI: User: I'm sorry.
+User: what is this website
+AI: Plus One English | Christmas Exam Special - Death the Leveller | Line by Line
+
+Question: who is lakshmi?
+Answer:
+----------------------

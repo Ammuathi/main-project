@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Chatbot - VidGist X{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-10 col-lg-8">
+        <h2 class="fw-bold mb-4 text-center">
+            <i class="fas fa-robot text-gradient me-2"></i>
+            VidGist <span class="text-gradient">Assistant</span>
+        </h2>
+        <div class="card shadow-lg border-0 d-flex flex-column position-relative"
+            style="height: 70vh; background: var(--card-bg); backdrop-filter: blur(12px);">
+            <div class="card-body overflow-auto p-4 flex-grow-1" id="chat-window"
+                style="scrollbar-width: thin; scrollbar-color: rgba(99, 102, 241, 0.5) transparent;">
+                <div class="text-start mb-4">
+                    <div class="d-inline-block p-3 rounded-4 shadow-sm"
+                        style="max-width: 85%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.05); border-bottom-left-radius: 4px !important;">
+                        <strong class="text-gradient d-block mb-1"><i class="fas fa-bolt me-1"></i> AI
+                            Assistant</strong>
+                        Hello! How can I assist you with your video summaries today?
+                    </div>
+                </div>
+                {% for chat in chat_history %}
+                <div class="text-end mb-4">
+                    <div class="d-inline-block p-3 rounded-4 text-white shadow-sm"
+                        style="max-width: 85%; background: var(--primary-gradient); border-bottom-right-radius: 4px !important;">
+                        {{ chat.message }}
+                    </div>
+                </div>
+                <div class="text-start mb-4">
+                    <div class="d-inline-block p-3 rounded-4 shadow-sm"
+                        style="max-width: 85%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.05); border-bottom-left-radius: 4px !important;">
+                        <strong class="text-gradient d-block mb-1"><i class="fas fa-bolt me-1"></i> AI
+                            Assistant</strong>
+                        {{ chat.response }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="card-footer border-top p-4"
+                style="background: rgba(15, 23, 42, 0.6); border-color: rgba(255,255,255,0.1) !important;">
+                <form id="chat-form">
+                    {% csrf_token %}
+                    <div class="input-group input-group-lg shadow-sm">
+                        <input type="text" id="chat-input" class="form-control border-end-0 rounded-start-pill ps-4"
+                            placeholder="Ask anything about your summaries..." required
+                            style="background: rgba(15,23,42,0.8);">
+                        <button type="submit" class="btn btn-primary rounded-end-pill px-4">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <p class="text-muted small mb-0"><i class="fas fa-shield-alt text-success me-1"></i> 100% Local
+                        FLAN-T5-base model active.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatWindow = document.getElementById('chat-window');
+
+    chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const message = chatInput.value;
+        if (!message) return;
+
+        // Append user message immediately
+        appendMessage('You', message, 'primary');
+        chatInput.value = '';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        // Show thinking indicator
+        const thinkingId = showThinking();
+
+        const formData = new FormData();
+        formData.append('message', message);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch("{% url 'chatbot' %}", {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                removeThinking(thinkingId);
+                if (data.status === 'success') {
+                    appendMessage('AI', data.response, 'light');
+                } else {
+                    appendMessage('System', data.response || 'Error communicating with AI.', 'danger');
+                }
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            })
+            .catch(error => {
+                removeThinking(thinkingId);
+                console.error('Error:', error);
+                appendMessage('System', 'Connection error. Please try again.', 'danger');
+            });
+    });
+
+    function appendMessage(sender, text, type) {
+        const div = document.createElement('div');
+        div.className = sender === 'You' ? 'text-end mb-4' : 'text-start mb-4';
+
+        if (sender === 'You') {
+            div.innerHTML = `
+                <div class="d-inline-block p-3 rounded-4 text-white shadow-sm" style="max-width: 85%; background: var(--primary-gradient); border-bottom-right-radius: 4px !important;">
+                    ${text}
+                </div>
+            `;
+        } else {
+            const moniker = sender === 'System' ? '<i class="fas fa-exclamation-triangle text-danger me-1"></i> System' : '<i class="fas fa-bolt me-1"></i> AI Assistant';
+            const gradientClass = sender === 'System' ? 'text-danger' : 'text-gradient';
+            div.innerHTML = `
+                <div class="d-inline-block p-3 rounded-4 shadow-sm" style="max-width: 85%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.05); border-bottom-left-radius: 4px !important;">
+                    <strong class="${gradientClass} d-block mb-1">${moniker}</strong> 
+                    ${text}
+                </div>
+            `;
+        }
+        chatWindow.appendChild(div);
+    }
+
+    function showThinking() {
+        const id = 'thinking-' + Date.now();
+        const div = document.createElement('div');
+        div.id = id;
+        div.className = 'text-start mb-4';
+        div.innerHTML = `
+            <div class="d-inline-block p-3 rounded-4 shadow-sm" style="max-width: 85%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.05); border-bottom-left-radius: 4px !important;">
+                <strong class="text-gradient d-block mb-2"><i class="fas fa-bolt me-1"></i> AI Assistant</strong> 
+                <div class="d-flex align-items-center">
+                    <div class="spinner-grow spinner-grow-sm text-primary me-2" role="status"></div>
+                    <div class="spinner-grow spinner-grow-sm text-success me-2" role="status" style="animation-delay: 0.2s"></div>
+                    <div class="spinner-grow spinner-grow-sm text-info me-3" role="status" style="animation-delay: 0.4s"></div>
+                    <span class="text-muted italic">Processing context...</span>
+                </div>
+            </div>
+        `;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return id;
+    }
+
+    function removeThinking(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    }
+</script>
+<style>
+    .italic {
+        font-style: italic;
+    }
+
+    #chat-window {
+        scroll-behavior: smooth;
+    }
+</style>
+{% endblock %}

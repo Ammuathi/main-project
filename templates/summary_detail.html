@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{summary.video_title}} - VidGist X{% endblock %}
+
+{% block content %}
+<div class="row py-4">
+    <div class="col-lg-10 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">
+                <i class="fas fa-file-alt text-gradient me-2"></i>
+                Summary <span class="text-gradient">Details</span>
+            </h2>
+            <div class="btn-group shadow-sm rounded-pill">
+                <a href="{%url 'my_summaries'%}" class="btn btn-outline-secondary rounded-start-pill border-end-0">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <a href="{%url 'export_pdf' summary.id%}" class="btn btn-danger rounded-end-pill">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            </div>
+        </div>
+
+        <!-- Video Card -->
+        <div class="card border-0 shadow-lg mb-4 overflow-hidden rounded-4 position-relative"
+            style="background: var(--card-bg); backdrop-filter: blur(12px);">
+            <div class="card-body p-4 p-md-5 position-relative z-index-1">
+                <div class="mb-4">
+                    <span class="badge bg-primary mb-3 px-3 py-2 rounded-pill"><i class="fab fa-youtube me-1"></i> Video
+                        Source</span>
+                    <h3 class="fw-bold text-white mb-2">{{summary.video_title}}</h3>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-link me-1"></i>
+                        <a href="{{summary.youtube_url}}" target="_blank"
+                            class="text-decoration-none">{{summary.youtube_url}}</a>
+                    </p>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Summary Section -->
+                <div class="mb-5">
+                    <h4 class="fw-bold d-flex align-items-center mb-3">
+                        {%if summary.status == 'ERROR'%}
+                        <span class="bg-danger text-white rounded-3 p-2 me-2 shadow-sm"><i
+                                class="fas fa-exclamation-triangle"></i></span>
+                        Processing Error
+                        {%else%}
+                        <span class="bg-success text-white rounded-3 p-2 me-2 shadow-sm"><i
+                                class="fas fa-robot"></i></span>
+                        AI Generated Summary
+                        {%endif%}
+                    </h4>
+                    <div class="p-4 rounded-4 shadow-sm {%if summary.status == 'ERROR'%}bg-danger-subtle border-start border-4 border-danger text-danger{%else%}border border-secondary{%endif%}"
+                        style="background: rgba(15,23,42,0.5);">
+                        <p class="lead mb-0 text-white"
+                            style="white-space: pre-wrap; font-size: 1.15rem; line-height: 1.8;">{{summary.summary}}</p>
+                    </div>
+                </div>
+
+                <!-- Transcript Section -->
+                <div class="mt-5">
+                    <h4 class="fw-bold d-flex align-items-center mb-3">
+                        <span class="bg-info text-white rounded-3 p-2 me-2 shadow-sm"><i
+                                class="fas fa-quote-left"></i></span>
+                        Full Transcript
+                    </h4>
+                    <div class="p-4 rounded-4 border shadow-sm"
+                        style="max-height: 400px; overflow-y: auto; background: rgba(15,23,42,0.3); border-color: rgba(255,255,255,0.1) !important;">
+                        <p class="text-muted mb-0"
+                            style="white-space: pre-wrap; font-size: 0.95rem; font-family: monospace;">
+                            {{summary.transcript}}</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Decorative Glow -->
+            <div class="position-absolute rounded-circle z-index-0"
+                style="width: 200px; height: 200px; background: #6366f1; filter: blur(80px); top: -50px; right: -50px; opacity: 0.2;">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<!-- No custom block style needed -->
+{% endblock %}

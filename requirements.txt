@@ -1,0 +1,12 @@
+django
+django-bootstrap5
+pillow
+torch
+transformers
+sentencepiece
+protobuf
+yt-dlp
+openai-whisper
+ffmpeg-python
+static-ffmpeg
+xhtml2pdf
